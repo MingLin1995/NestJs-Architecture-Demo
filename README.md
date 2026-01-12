@@ -118,3 +118,29 @@ npm test src/application/order/create-order.usecase.spec.ts
 現在執行測試應為 **通過**，代表 Use Case 邏輯正確且符合 BDD 描述。
 
 ---
+
+## Step 4 - 實作層與依賴注入 (Infrastructure & DI)
+
+這一步我們處理 **技術細節**。
+我們實作了 `InMemoryOrderRepository`，並透過 NestJS 的 DI 系統將其注入。
+
+### 關鍵設計
+
+1.  **Repository 實作 (`in-memory-order.repository.ts`)**
+    - 實作了 Domain Layer 定義的 `IOrderRepository` 介面。
+    - 目前使用 `Map` 暫存資料 (In-Memory)，未來可以輕鬆換成 `TypeOrmRepository` (MySQL/Postgres) 而不影響 Use Case。
+
+2.  **依賴注入配置 (`order.module.ts`)**
+    - 使用 `useClass: InMemoryOrderRepository` 來提供實作。
+    - 使用 hierarchy injection (或 factory) 來注入 Use Case。
+    - **成果**：`CreateOrderUseCase` 執行時，會自動獲得 `InMemoryOrderRepository` 的實例。
+
+```typescript
+// order.module.ts 示意
+{
+  provide: 'IOrderRepository',
+  useClass: InMemoryOrderRepository,
+}
+```
+
+---
