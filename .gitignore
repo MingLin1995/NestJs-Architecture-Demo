@@ -1,0 +1,21 @@
+PLANNING.md
+
+# compiled output
+/dist
+/node_modules
+
+# logs
+npm-debug.log
+yarn-error.log
+
+# test coverage
+/coverage
+
+# configuration
+.env
+
+# system
+.DS_Store
+
+# documentation
+PLANNING.md_

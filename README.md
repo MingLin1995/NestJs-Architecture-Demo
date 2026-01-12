@@ -1,0 +1,47 @@
+# NestJS Architecture Demo
+
+這是一個專門為了展示 **架構設計思維** 而建立的示範專案。
+目標是用最少的業務邏輯（一個簡單的「建立訂單」功能），來演示在複雜的大型系統中，如何運用以下設計模式來保持系統的 **可維護性** 與 **擴充性**：
+
+- **Clean Architecture (整潔架構)**
+- **DDD (領域驅動設計)**
+- **TDD / BDD (測試驅動開發 / 行為驅動開發)**
+- **Event-Driven Architecture (事件驅動架構)**
+
+---
+
+## Step 1 - 專案結構初始化 (Clean Architecture Shell)
+
+我們在這個階段建立了專案的骨幹。不同於 NestJS 預設的結構，我們依照 **Clean Architecture** 的原則將系統分為四層。
+
+### 目錄結構說明
+
+```txt
+src/
+ ├─ domain/           <-- [最核心] 企業邏輯層，最核心，無依賴
+ ├─ application/      <-- [應用層] Use Cases (使用者案例，依賴 Domain)
+ ├─ infrastructure/   <-- [實作層] 資料庫、外部 API 第三方服務
+ └─ apps/             <-- [介面層] NestJS Controllers, Resolvers
+```
+
+### 為什麼這樣設計？
+
+1.  **Domain Layer (domain/)**
+    - 這裡放置所有的 **Entity** 與 **業務邏輯**。
+    - **特點**：它 **不依賴** 任何東西（不依賴 NestJS，也不依賴資料庫）。
+    - **好處**：確保核心邏輯是純粹的 TypeScript class，讓單元測試變得非常容易且快速。
+
+2.  **Application Layer (application/)**
+    - 這裡定義系統能做什麼（例如：`CreateOrderUseCase`）。
+    - **特點**：它依賴 Domain，但 **不關心** 資料存去哪裡（DB 是 MySQL 還是 MongoDB）。
+    - **好處**：將「業務流程」與「技術實作」切開。
+
+3.  **Infrastructure Layer (infrastructure/)**
+    - 這裡是 **技術細節** 的實作（例如：`TypeOrmRepository`, `S3Service`）。
+    - **特點**：它依賴 Domain 定義的介面（Interface）。
+    - **好處**：隨時可以被替換（例如測試時換成 `InMemoryRepository`，正式環境換成 `PostgresRepository`）。
+
+4.  **Interface Layer (apps/)**
+    - 這裡是 NestJS 的 **交付機制**。
+    - **特點**：負責處理 HTTP 請求、驗證參數 (DTO)。
+    - **好處**：Web 框架只是核心邏輯的一個「入口」，未來如果要加 GraphQL 或 gRPC，核心邏輯完全不用改。
