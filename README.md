@@ -107,4 +107,14 @@ npm test src/domain/order/order.entity.spec.ts
 npm test src/application/order/create-order.usecase.spec.ts
 ```
 
+#### GREEN Phase: 實作邏輯
+
+在 `CreateOrderUseCase` 中實作了：
+
+1. 建立 Domain Entity。
+2. 呼叫 Repository 介面進行儲存。
+3. 回傳 DTO 或基本型別。
+
+現在執行測試應為 **通過**，代表 Use Case 邏輯正確且符合 BDD 描述。
+
 ---
