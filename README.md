@@ -80,3 +80,31 @@ npm test src/domain/order/order.entity.spec.ts
 - 不依賴任何 ORM (TypeORM) 標籤，保持純淨。
 
 ---
+
+## Step 3 - 應用層與 BDD (Application Layer & BDD)
+
+這一步建立 **Use Case**，負責協調 Domain Object 來完成使用者的需求。
+
+### 關鍵設計
+
+1.  **依賴反轉 (DIP)**：
+    - Use Case 依賴 `IOrderRepository` (Interface)，而不是具體的 `TypeOrmRepository`。
+    - 這讓可以在測試時輕鬆模擬資料庫。
+
+2.  **DTO (Data Transfer Object)**：
+    - `CreateOrderDto` 是 Input Port，定義了外界如何與系統溝通。
+    - 它只包含 primitive types (number, string)，不包含任何邏輯。
+
+3.  **BDD (行為驅動開發)**：
+    - 我們的測試描述採用 `Given / When / Then` 風格。
+    - 測試重點在於 **使用者情境**，而不是程式碼實作細節。
+
+### TDD 狀態
+
+目前 `CreateOrderUseCase` 尚未完成實作，因此執行測試時應為 **失敗 (Red Phase)**。
+
+```bash
+npm test src/application/order/create-order.usecase.spec.ts
+```
+
+---
