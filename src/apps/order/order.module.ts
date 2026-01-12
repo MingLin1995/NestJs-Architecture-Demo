@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { CreateOrderUseCase } from '../../application/order/create-order.usecase';
 import { InMemoryOrderRepository } from '../../infrastructure/persistence/in-memory-order.repository';
+import { SyncEventDispatcher } from '../../infrastructure/messaging/sync-event-dispatcher';
 
 @Module({
     providers: [
@@ -9,9 +10,13 @@ import { InMemoryOrderRepository } from '../../infrastructure/persistence/in-mem
             useClass: InMemoryOrderRepository,
         },
         {
+            provide: 'IEventDispatcher',
+            useClass: SyncEventDispatcher,
+        },
+        {
             provide: CreateOrderUseCase,
-            useFactory: (repo) => new CreateOrderUseCase(repo),
-            inject: ['IOrderRepository'],
+            useFactory: (repo, dispatcher) => new CreateOrderUseCase(repo, dispatcher),
+            inject: ['IOrderRepository', 'IEventDispatcher'],
         },
     ],
     exports: [CreateOrderUseCase],

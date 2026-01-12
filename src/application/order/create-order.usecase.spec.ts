@@ -1,10 +1,13 @@
 import { CreateOrderUseCase } from './create-order.usecase';
 import { IOrderRepository } from '../../domain/order/order.repository.interface';
+import { IEventDispatcher } from '../../domain/event-dispatcher.interface';
 import { Order } from '../../domain/order/order.entity';
+import { OrderCreatedEvent } from '../../domain/order/events/order-created.event';
 
 describe('CreateOrderUseCase (BDD)', () => {
     let useCase: CreateOrderUseCase;
     let mockOrderRepository: IOrderRepository; // 模擬資料庫存取
+    let mockEventDispatcher: IEventDispatcher; // 模擬事件發送
 
     beforeEach(() => {
         // 建立一個假的 Repository（不會真的連資料庫）
@@ -12,11 +15,16 @@ describe('CreateOrderUseCase (BDD)', () => {
             save: jest.fn(), // 假的 save 方法，用 jest.fn() 監控它有沒有被呼叫
         };
 
-        // 把假的 Repository 塞進 UseCase，讓 UseCase 以為它在跟真資料庫互動
-        useCase = new CreateOrderUseCase(mockOrderRepository);
+        // 建立一個假的 EventDispatcher
+        mockEventDispatcher = {
+            dispatch: jest.fn(),
+        };
+
+        // 把假的 Repository 和 Dispatcher 塞進 UseCase，讓 UseCase 以為它在跟真資料庫互動
+        useCase = new CreateOrderUseCase(mockOrderRepository, mockEventDispatcher);
     });
 
-    it('Given 訂單金額為正數, When 建立訂單, Then 應成功儲存並回傳訂單 ID', async () => {
+    it('Given 訂單金額為正數, When 建立訂單, Then 應成功儲存並發送事件', async () => {
         // Given（前提條件）：準備輸入資料
         const dto = { amount: 100 };   // 使用者只傳了金額 100
 
@@ -39,5 +47,12 @@ describe('CreateOrderUseCase (BDD)', () => {
 
         // 確認訂單的金額有正確被設定
         expect(savedOrder.amount).toBe(100);
+
+        // 4. 驗證是否有發出 OrderCreatedEvent
+        expect(mockEventDispatcher.dispatch).toHaveBeenCalledTimes(1);
+        const dispatchedEvent = (mockEventDispatcher.dispatch as jest.Mock).mock.calls[0][0];
+        expect(dispatchedEvent).toBeInstanceOf(OrderCreatedEvent);
+        expect(dispatchedEvent.orderId).toBe(savedOrder.id);
+        expect(dispatchedEvent.amount).toBe(100);
     });
 });

@@ -144,3 +144,28 @@ npm test src/application/order/create-order.usecase.spec.ts
 ```
 
 ---
+
+## Step 5 - 事件驅動整合 (Event-Driven Architecture)
+
+這一步引入 **Domain Event**，讓 Use Case 在完成主要任務（存訂單）後，發出通知。
+
+### 關鍵設計
+
+1.  **Domain Event (`order-created.event.ts`)**
+    - 代表「過去發生的事實」，包含必要的資料 (`orderId`, `amount`)。
+    - 命名通常是用 **過去式** verb (Created, Updated)。
+
+2.  **Dispatcher Interface (`event-dispatcher.interface.ts`)**
+    - 定義發送事件的介面。
+    - Use Case 只管 `dispatch`，不管對方是用 `EventEmitter`、`RabbitMQ` 還是 `console.log`。
+
+3.  **Open/Closed Principle (開閉原則)**
+    - 未來如果要在「訂單建立後」寄信，我們只要新增一個 Listener，完全不用修改 `CreateOrderUseCase` 的程式碼。
+
+### TDD 狀態 (Red Phase)
+
+注入了 `IEventDispatcher` 到 Use Case 並寫好了測試，但尚未呼叫 `dispatch` 方法，因此測試失敗。
+
+```bash
+npm test src/application/order/create-order.usecase.spec.ts
+```
