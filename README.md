@@ -45,3 +45,27 @@ src/
     - 這裡是 NestJS 的 **交付機制**。
     - **特點**：負責處理 HTTP 請求、驗證參數 (DTO)。
     - **好處**：Web 框架只是核心邏輯的一個「入口」，未來如果要加 GraphQL 或 gRPC，核心邏輯完全不用改。
+
+---
+
+## Step 2 - 領域驅動設計與 TDD (Domain Modeling & TDD)
+
+在這一層，我們專注於 **企業邏輯 (Business Logic)**。
+為了確保邏輯的正確性與穩定性，我們採用 **TDD (Test-Driven Development)** 流程。
+
+### TDD 實作流程演示
+
+我們將 git commit 拆分為兩步，來還原 TDD 過程：
+
+#### 1. RED Phase: 定義需求（先寫測試）
+
+我們先定義 `Order` 應該具備的行為，寫在 `order.entity.spec.ts`。
+
+**執行測試：**
+
+```bash
+npm test src/domain/order/order.entity.spec.ts
+```
+
+**預期結果：**
+測試報告會顯示 `FAIL`，因為我們尚未實作邏輯。這代表我們成功定義了「失敗的條件」（需求）。
