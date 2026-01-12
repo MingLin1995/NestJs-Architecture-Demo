@@ -181,3 +181,71 @@ npm test src/application/order/create-order.usecase.spec.ts
 執行測試應為 **通過**，證明系統不僅能存資料，還能同時發出事件，且 **與外部系統解耦**。
 
 ---
+
+## Step 6 - 介面層 (Interface Layer)
+
+這是最後一層，建立 **Controller** 來處理 HTTP 請求。
+
+### 關鍵設計
+
+1.  **Interface Adapter (`order.controller.ts`)**
+    - 它的唯一職責是：**接收 HTTP 請求 -> 轉成 DTO -> 呼叫 Use Case -> 回傳 Response**。
+    - **完全不包含業務邏輯**。
+
+2.  **整合測試**
+    - 啟動伺服器後，我們可以直接打 API 來驗證整個流程。
+
+```typescript
+  @Post()
+  async createOrder(@Body() dto: CreateOrderDto) {
+    // 委派給 Use Case
+    const orderId = await this.createOrderUseCase.execute(dto);
+    return { id: orderId };
+  }
+```
+
+---
+
+## 如何執行與驗證 (Running & Verification)
+
+### 1. 啟動應用程式
+
+```bash
+npm run start
+```
+
+### 2. 測試 API (使用 cURL)
+
+開啟終端機，發送一個 POST 請求來建立訂單：
+
+```bash
+curl -X POST http://localhost:3000/orders \
+  -H "Content-Type: application/json" \
+  -d '{"amount": 500}'
+```
+
+**預期回傳：**
+
+```json
+{
+  "message": "Order created successfully",
+  "id": "order-xxxx"
+}
+```
+
+同時，應該會在終端機看到 **Infrastructure** 層的 Log：
+
+```text
+[InMemoryDB] Order saved: order-xxxx, Amount: 500
+[EventDispatcher] Dispatching OrderCreatedEvent: {"orderId":"order-xxxx","amount":500}
+```
+
+這證明了 **Controller -> UseCase -> Repository (儲存) -> Dispatcher (事件)** 的完整流程都運作正常！
+
+### 3. 執行單元測試
+
+若要驗證所有 TDD/BDD 的測試案例：
+
+```bash
+npm test
+```
