@@ -12,6 +12,16 @@ export class Order {
     public readonly createdAt: Date;
 
     constructor(props: OrderProps) {
-        // TDD RED Phase: 尚未實作邏輯
+        this.validate(props);
+        this.id = props.id;
+        this.amount = props.amount;
+        this.status = 'CREATED';
+        this.createdAt = new Date();
+    }
+
+    private validate(props: OrderProps) {
+        if (props.amount <= 0) {
+            throw new Error('訂單金額必須為正數');
+        }
     }
 }

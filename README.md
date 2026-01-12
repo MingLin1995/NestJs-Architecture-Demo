@@ -69,3 +69,14 @@ npm test src/domain/order/order.entity.spec.ts
 
 **預期結果：**
 測試報告會顯示 `FAIL`，因為我們尚未實作邏輯。這代表我們成功定義了「失敗的條件」（需求）。
+
+#### 2. GREEN Phase: 實作邏輯
+
+接著在 `order.entity.ts` 中加入驗證規則與狀態初始化的邏輯，讓測試通過。
+
+**設計重點**：
+
+- `Order` 不僅僅是資料結構，還包含行為（如 `validate`）。
+- 不依賴任何 ORM (TypeORM) 標籤，保持純淨。
+
+---
