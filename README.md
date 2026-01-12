@@ -169,3 +169,15 @@ npm test src/application/order/create-order.usecase.spec.ts
 ```bash
 npm test src/application/order/create-order.usecase.spec.ts
 ```
+
+#### GREEN Phase: 實作邏輯
+
+在 `CreateOrderUseCase` 中補上了 dispatch 邏輯：
+
+1. 儲存訂單 (Persistence)。
+2. **發送 `OrderCreatedEvent`** (Domain Event)。
+3. 完成回傳。
+
+執行測試應為 **通過**，證明系統不僅能存資料，還能同時發出事件，且 **與外部系統解耦**。
+
+---
