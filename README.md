@@ -10,6 +10,24 @@
 
 ---
 
+## 完整 CRUD Demo (Full Feature Branch)
+
+本主要分支 (`master`) 僅展示到 Step 6 (基礎架構建立)。
+若您想查看 **完整的 CRUD 功能** (Read, Update, Delete) 以及 **完整的 BDD 測試案例**，請切換至示範分支：
+
+```bash
+git checkout feature/crud-demo
+```
+
+該分支包含：
+
+- **Read**: `GET /orders`, `GET /orders/:id`
+- **Update**: `PATCH /orders/:id/status` (含 DDD 狀態機保護)
+- **Delete**: `DELETE /orders/:id`
+- **Test**: 100% 覆蓋率的 BDD 測試
+
+---
+
 ## Step 1 - 專案結構初始化 (Clean Architecture Shell)
 
 我們在這個階段建立了專案的骨幹。不同於 NestJS 預設的結構，我們依照 **Clean Architecture** 的原則將系統分為四層。
