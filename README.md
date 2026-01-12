@@ -242,7 +242,45 @@ curl -X POST http://localhost:3000/orders \
 
 這證明了 **Controller -> UseCase -> Repository (儲存) -> Dispatcher (事件)** 的完整流程都運作正常！
 
-### 3. 執行單元測試
+### 3. 測試查詢 (Read)
+
+查詢所有訂單：
+
+```bash
+curl http://localhost:3000/orders
+```
+
+查詢單筆訂單 (替換 `<order-id>` 為剛剛建立的 ID)：
+
+```bash
+curl http://localhost:3000/orders/<order-id>
+```
+
+### 4. 測試修改狀態 (Update)
+
+將訂單標記為已付款 (PAID)：
+
+```bash
+curl -X PATCH http://localhost:3000/orders/<order-id>/status
+```
+
+**嘗試再次執行上面的指令**：應該會收到錯誤訊息，因為 **Domain Entity** 禁止將已經 PAID 的訂單再次付款。這就是 DDD 的設計價值。
+
+### 5. 測試刪除 (Delete)
+
+刪除訂單：
+
+```bash
+curl -X DELETE http://localhost:3000/orders/<order-id>
+```
+
+確認已刪除 (應回傳 Order not found)：
+
+```bash
+curl http://localhost:3000/orders/<order-id>
+```
+
+### 6. 執行單元測試
 
 若要驗證所有 TDD/BDD 的測試案例：
 

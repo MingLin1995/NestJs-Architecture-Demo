@@ -13,6 +13,10 @@ describe('CreateOrderUseCase (BDD)', () => {
         // 建立一個假的 Repository（不會真的連資料庫）
         mockOrderRepository = {
             save: jest.fn(), // 假的 save 方法，用 jest.fn() 監控它有沒有被呼叫
+            findById: jest.fn(),
+            findAll: jest.fn(),
+            update: jest.fn(),
+            delete: jest.fn(),
         };
 
         // 建立一個假的 EventDispatcher
